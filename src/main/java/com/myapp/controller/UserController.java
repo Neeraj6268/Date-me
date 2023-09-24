@@ -1,0 +1,89 @@
+package com.myapp.controller;
+
+import com.myapp.dao.UserDao;
+import com.myapp.dto.LocationDto;
+import com.myapp.dto.LoginDto;
+import com.myapp.dto.UpdateUserProfileDto;
+import com.myapp.dto.UserDto;
+import com.myapp.dto.WaitingListUsersDto;
+import com.myapp.exception.LocationException;
+import com.myapp.exception.LocationNotFound;
+import com.myapp.exception.LoginException;
+import com.myapp.exception.SignupException;
+import com.myapp.exception.UpdateException;
+import com.myapp.exception.UpdateStatusException;
+import com.myapp.exception.WaitingListException;
+import com.myapp.payload.response.LocationResponse;
+import com.myapp.payload.response.LoginMessage;
+import com.myapp.payload.response.SignupResponse;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@CrossOrigin
+public class UserController {
+    @Autowired
+    private UserDao userDao;
+
+    @PostMapping(path = "/signup")
+    public ResponseEntity<SignupResponse> saveUser(@RequestBody UserDto userDto)
+            throws SignupException
+    {
+      SignupResponse response = userDao.addUser(userDto);
+      return ResponseEntity.ok(response);
+    }
+    @PostMapping(path = "/login")
+    public ResponseEntity<LoginMessage> loginUser(@RequestBody LoginDto loginDto) throws LoginException
+    {
+        LoginMessage loginResponse = userDao.loginUser(loginDto);
+        return ResponseEntity.ok(loginResponse);
+    }
+    @GetMapping(path = "/waiting-list-users/{email}/{status}")
+    public ResponseEntity<List<WaitingListUsersDto>> getWaitingListUsers(@PathVariable String email
+            ,@PathVariable String status) throws WaitingListException {
+        return ResponseEntity.ok(userDao.getWaitingListUserDetails(email,status));
+    }
+    @GetMapping(path = "/waiting-list-users-for-selected-gender/{email}/{gender}/{status}")
+    public ResponseEntity<List<WaitingListUsersDto>> getWaitingListUsersForSelectedGender(@PathVariable String email
+            ,@PathVariable String gender,@PathVariable String status){
+        return ResponseEntity.ok(userDao.getWaitingListUserDetailsForSelectedgender(email,gender,status));
+    }
+
+    @PutMapping(path = "/update-status-to-connected/{email}")
+    public ResponseEntity<Boolean> updateStatusToConnected(@PathVariable String email)throws UpdateStatusException{
+         return  ResponseEntity.ok(userDao.setStatusToConnected(email));
+    }
+    @PutMapping(path = "/update-status-to-disconnected/{email}")
+    public ResponseEntity<Boolean> updateStatusToDisconnected(@PathVariable String email)throws UpdateStatusException{
+         return ResponseEntity.ok( userDao.setStatusToDisconnected(email));
+    }
+    @PutMapping(path = "/update-profile")
+    public ResponseEntity<String> updateProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
+        String response= userDao.updateProfile(updateUserProfileDto);
+        return ResponseEntity.ok(response);
+    }
+    @PostMapping(path = "/save-image")
+    public ResponseEntity<Boolean> updateProfile2(@RequestParam("file") MultipartFile multipartFile) throws UpdateException {
+        boolean response= userDao.saveImage(multipartFile);
+        return ResponseEntity.ok(response);
+    }
+    @PutMapping(path = "/set-location")
+    public ResponseEntity<String> setUserLocation(@RequestBody LocationDto locationDto) throws LocationException {
+        String response= userDao.setUserLocation(locationDto);
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping(path="/get-location/{email}")
+     public ResponseEntity<LocationResponse> getUserLocation(@PathVariable String email) throws LocationException,LocationNotFound {
+        LocationResponse response= userDao.getUserLocation(email);
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping(path="/get-all-users-location")
+     public ResponseEntity<List<LocationResponse>> getUserLocation() throws LocationException,LocationNotFound {
+        List<LocationResponse> response= userDao.getAllUserLocation();
+        return ResponseEntity.ok(response);
+    }
+}

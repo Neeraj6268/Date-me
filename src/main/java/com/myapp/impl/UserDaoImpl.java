@@ -1,0 +1,272 @@
+package com.myapp.impl;
+
+import com.myapp.dao.UserDao;
+import com.myapp.dto.LocationDto;
+import com.myapp.dto.LoginDto;
+import com.myapp.dto.UpdateUserProfileDto;
+import com.myapp.dto.UserDto;
+import com.myapp.dto.WaitingListUsersDto;
+import com.myapp.entity.Location;
+import com.myapp.entity.User;
+import com.myapp.exception.LocationException;
+import com.myapp.exception.LocationNotFound;
+import com.myapp.exception.LoginException;
+import com.myapp.exception.SignupException;
+import com.myapp.exception.UpdateException;
+import com.myapp.exception.UpdateStatusException;
+import com.myapp.exception.WaitingListException;
+import com.myapp.payload.response.LocationResponse;
+import com.myapp.payload.response.LoginMessage;
+import com.myapp.payload.response.SignupResponse;
+import com.myapp.repositry.UserRepositry;
+import com.myapp.util.ImageUtil;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+@Service
+public class UserDaoImpl implements UserDao {
+    @Autowired
+    private UserRepositry userRepositry;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    public SignupResponse addUser(UserDto userDto) throws SignupException {
+        User userTemp = userRepositry.findByEmail(userDto.getEmail());
+        SignupResponse signupResponse = new SignupResponse();
+        if (userTemp == null) {
+            User user = new User(userDto.getId(), userDto.getEmail(), userDto.getName(),
+                    userDto.getGender(), this.passwordEncoder.encode(userDto.getPassword()),
+                    "disconnected", "NoProfileSelected", "NoProfileSelected", true, false, null,
+                    "NoLocationSelected", "NoLocationSelected");
+            userRepositry.save(user);
+            signupResponse.setMessage("Registration Successfull!");
+            signupResponse.setStatus(true);
+        } else {
+            throw new SignupException("User Already Registered!");
+        }
+        return signupResponse;
+    }
+
+    @Override
+    public LoginMessage loginUser(LoginDto loginDTO) throws LoginException {
+        User foundUser = userRepositry.findByEmail(loginDTO.getEmail());
+        if (foundUser != null) {
+            String password = loginDTO.getPassword();
+            String encodedPassword = foundUser.getPassword();
+            Boolean isPwdRight = passwordEncoder.matches(password, encodedPassword);
+            if (isPwdRight) {
+                Optional<User> user = userRepositry.findOneByEmailAndPassword(loginDTO.getEmail(), encodedPassword);
+                if (user.isPresent()) {
+                    return new LoginMessage(foundUser.getId(), "Login Success", foundUser.getName(),
+                            foundUser.getEmail(), foundUser.getFbProfileUrl(), foundUser.getInstaProfileUrl(),
+                            foundUser.isPaidUser(), null);
+                } else {
+                    throw new LoginException("Something went wrong!!");
+                }
+            } else {
+                throw new LoginException("password Not Match");
+            }
+        } else {
+            throw new LoginException("Email not exits");
+        }
+    }
+
+    @Override
+    public List<WaitingListUsersDto> getWaitingListUserDetails(String email, String status)
+            throws WaitingListException {
+        List<WaitingListUsersDto> waitingListUsers = new ArrayList<>();
+        User userTemp = userRepositry.findByEmail(email);
+        userTemp.setStatus(status);
+        userRepositry.save(userTemp);
+        List<User> users = userRepositry.findAll();
+
+        for (User user : users) {
+            if (user.getStatus().equalsIgnoreCase(status) && !user.getEmail().equalsIgnoreCase(email)) {
+                WaitingListUsersDto waitingListUsersDto = new WaitingListUsersDto();
+                waitingListUsersDto.setName(user.getName());
+                waitingListUsersDto.setEmail(user.getEmail());
+                waitingListUsersDto.setStatus(user.getStatus());
+                waitingListUsers.add(waitingListUsersDto);
+            }
+        }
+        // if(waitingListUsers.isEmpty()){
+        // userTemp.setStatus("disconnected");
+        // userRepositry.save(userTemp);
+        // throw new WaitingListException("No Online user available now please try after
+        // sometime!!");
+        // }
+        return waitingListUsers;
+    }
+
+    @Override
+    public List<WaitingListUsersDto> getWaitingListUserDetailsForSelectedgender(String email, String gender,
+            String status) {
+        List<WaitingListUsersDto> waitingListUsers = new ArrayList<>();
+        User userTemp = userRepositry.findByEmail(email);
+        userTemp.setStatus(status);
+        userRepositry.save(userTemp);
+        List<User> users = userRepositry.findAll();
+        for (User user : users) {
+            if (user.getStatus().equalsIgnoreCase(status) && !user.getEmail().equalsIgnoreCase(email)
+                    && user.getStatus().equalsIgnoreCase(gender)) {
+                WaitingListUsersDto waitingListUsersDto = new WaitingListUsersDto();
+                waitingListUsersDto.setName(user.getName());
+                waitingListUsersDto.setEmail(user.getEmail());
+                waitingListUsersDto.setStatus(user.getStatus());
+                waitingListUsers.add(waitingListUsersDto);
+            }
+        }
+        return waitingListUsers;
+    }
+
+    @Override
+    public boolean setStatusToConnected(String email)throws UpdateStatusException {
+        User user = userRepositry.findByEmail(email);
+        if (user == null) {
+           throw new UpdateStatusException("Something Went Wrong!");
+        } 
+            user.setStatus("connected");
+            User savedUser = userRepositry.save(user);
+            return true;
+    }
+
+    @Override
+    public boolean setStatusToDisconnected(String email)throws UpdateStatusException {
+        User user = userRepositry.findByEmail(email);
+        if (user == null) {
+           throw new UpdateStatusException("Something Went Wrong!");
+        } 
+            user.setStatus("disconnected");
+            User savedUser = userRepositry.save(user);
+            return true;
+    
+    }
+
+    @Override
+    public String updateProfile(UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
+        User foundUser = userRepositry.findByEmail(updateUserProfileDto.getEmail());
+        if (foundUser == null) {
+            throw new UpdateException("Something Went Wrong, Please Try Again Later!");
+        }
+        if (!updateUserProfileDto.getProfilePhoto().isEmpty()) {
+            try {
+                foundUser.setProfilePhoto(ImageUtil.compressImage(updateUserProfileDto.getProfilePhoto().getBytes()));
+            } catch (Exception exception) {
+                throw new UpdateException(exception.getMessage());
+            }
+        }
+        foundUser.setName(updateUserProfileDto.getName());
+        foundUser.setGender(updateUserProfileDto.getGender());
+        if (!updateUserProfileDto.getFbProfileUrl().isBlank()) {
+            foundUser.setFbProfileUrl(updateUserProfileDto.getFbProfileUrl());
+        }
+        if (!updateUserProfileDto.getInstaProfileUrl().isBlank()) {
+            foundUser.setInstaProfileUrl(updateUserProfileDto.getInstaProfileUrl());
+        }
+        User savedUser = userRepositry.save(foundUser);
+        if (savedUser == null) {
+            throw new UpdateException("Something Went Wrong, Please Try Again Later!");
+        }
+
+        return "Profile Updated Successfully!";
+    }
+
+    @Override
+    public boolean saveImage(MultipartFile file) throws UpdateException {
+        if (!file.isEmpty()) {
+            System.out.println("Inside If..");
+            String filename = UUID.randomUUID().toString() + "." + file
+                    .getOriginalFilename();
+
+            // Save the image to the user's local file system.
+            File imageFile = new File(System.getProperty("user.home") + File.separator, filename);
+            // File imageFile = new File(System.getProperty("user.home") + File.separator +
+            // "images", filename);
+
+            try {
+                file.transferTo(imageFile);
+            } catch (IOException ioException) {
+                throw new UpdateException(ioException.getMessage());
+            }
+
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public String generateOtp(UserDto userDto) throws SignupException {
+        return null;
+    }
+
+    @Override
+    public String setUserLocation(LocationDto loginDto) throws LocationException {
+        User foundUser = userRepositry.findByEmail(loginDto.getEmail());
+        if (foundUser == null) {
+            throw new LocationException("Something Went Wrong, User Not Found By Email.");
+        }
+        foundUser.setCurrLatitude(loginDto.getCurrLatitude());
+        foundUser.setCurrLongitude(loginDto.getCurrLongitude());
+        userRepositry.save(foundUser);
+
+        return "User Location Updated Successfully!";
+    }
+
+    @Override
+    public LocationResponse getUserLocation(String email) throws LocationException,LocationNotFound {
+        User foundUser = userRepositry.findByEmail(email);
+        if (foundUser == null) {
+            throw new LocationException("Something Went Wrong, User Not Found By Email.");
+        }
+        if (foundUser.getCurrLatitude().equalsIgnoreCase("NoLocationSelected")) {
+            throw new LocationNotFound("User Location Not Found!");
+        }
+        LocationResponse locationResponse = new LocationResponse();
+        locationResponse.setId(foundUser.getId());
+        locationResponse.setEmail(foundUser.getEmail());
+        locationResponse.setName(foundUser.getName());
+        locationResponse.setFbProfileUrl(foundUser.getFbProfileUrl());
+        locationResponse.setInstaProfileUrl(foundUser.getInstaProfileUrl());
+        locationResponse.setCurrLatitude(foundUser.getCurrLatitude());
+        locationResponse.setCurrLongitude(foundUser.getCurrLongitude());
+        return locationResponse;
+    }
+
+    @Override
+    public List<LocationResponse> getAllUserLocation() throws LocationException,LocationNotFound {
+        List<User> allUsers = userRepositry.findAll();
+        if (allUsers == null) {
+            throw new LocationException("Something Went Wrong, please try again later.");
+        }
+        List<LocationResponse> allUserLocations = new ArrayList<>();
+        for (User user : allUsers) {
+            if (!user.getCurrLatitude().equalsIgnoreCase("NoLocationSelected")) {
+                LocationResponse locationResponse = new LocationResponse();
+                locationResponse.setId(user.getId());
+                locationResponse.setEmail(user.getEmail());
+                locationResponse.setName(user.getName());
+                locationResponse.setFbProfileUrl(user.getFbProfileUrl());
+                locationResponse.setInstaProfileUrl(user.getInstaProfileUrl());
+                locationResponse.setCurrLatitude(user.getCurrLatitude());
+                locationResponse.setCurrLongitude(user.getCurrLongitude());
+                allUserLocations.add(locationResponse);
+            }
+        }
+        if(allUserLocations.isEmpty()){
+            throw new LocationNotFound("No Users Found!!");
+        }
+        return allUserLocations;
+
+    }
+
+}

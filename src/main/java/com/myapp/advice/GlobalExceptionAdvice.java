@@ -1,0 +1,67 @@
+package com.myapp.advice;
+
+import com.myapp.exception.LocationException;
+import com.myapp.exception.LocationNotFound;
+import com.myapp.exception.LoginException;
+import com.myapp.exception.SignupException;
+import com.myapp.exception.UpdateException;
+import com.myapp.exception.UpdateStatusException;
+import com.myapp.exception.WaitingListException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class GlobalExceptionAdvice {
+    @ExceptionHandler(LoginException.class)
+    public ResponseEntity<Map<String, String>> handleLoginException(LoginException loginException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", loginException.getMessage());
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
+
+    @ExceptionHandler(SignupException.class)
+    public ResponseEntity<Map<String, String>> handleSignupException(SignupException signupException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", signupException.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+    }
+    @ExceptionHandler(WaitingListException.class)
+    public ResponseEntity<Map<String, String>> handleWaitingListException(WaitingListException waitingListException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", waitingListException.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(response);
+    }
+    @ExceptionHandler(UpdateException.class)
+    public ResponseEntity<Map<String, String>> handleUpdateException(UpdateException updateException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", updateException.getMessage());
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+    @ExceptionHandler(LocationException.class)
+    public ResponseEntity<Map<String, String>> handleLocationException(LocationException locationException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", locationException.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+    @ExceptionHandler(LocationNotFound.class)
+    public ResponseEntity<Map<String, String>> handleLocationNotFoundException(LocationNotFound locationNotFound) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", locationNotFound.getMessage());
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(response);
+    }
+    @ExceptionHandler(UpdateStatusException.class)
+    public ResponseEntity<Map<String, String>> handleStatusUpdateException(UpdateStatusException updateStatusException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", updateStatusException.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+}
