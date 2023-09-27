@@ -158,13 +158,18 @@ public class UserDaoImpl implements UserDao {
         if (foundUser == null) {
             throw new UpdateException("Something Went Wrong, Please Try Again Later!");
         }
-        if (!updateUserProfileDto.getProfilePhoto().isEmpty()) {
-            try {
+        if (updateUserProfileDto.getProfilePhoto().isEmpty()) {
+           foundUser.setProfilePhoto(null);
+        }
+        else{
+            try{
                 foundUser.setProfilePhoto(ImageUtil.compressImage(updateUserProfileDto.getProfilePhoto().getBytes()));
-            } catch (Exception exception) {
+            }
+            catch(IOException exception){
                 throw new UpdateException(exception.getMessage());
             }
         }
+
         foundUser.setName(updateUserProfileDto.getName());
         foundUser.setGender(updateUserProfileDto.getGender());
         if (!updateUserProfileDto.getFbProfileUrl().isBlank()) {
