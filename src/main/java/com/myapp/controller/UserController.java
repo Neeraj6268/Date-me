@@ -6,13 +6,7 @@ import com.myapp.dto.LoginDto;
 import com.myapp.dto.UpdateUserProfileDto;
 import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
-import com.myapp.exception.LocationException;
-import com.myapp.exception.LocationNotFound;
-import com.myapp.exception.LoginException;
-import com.myapp.exception.SignupException;
-import com.myapp.exception.UpdateException;
-import com.myapp.exception.UpdateStatusException;
-import com.myapp.exception.WaitingListException;
+import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
@@ -84,6 +78,17 @@ public class UserController {
     @GetMapping(path="/get-all-users-location")
      public ResponseEntity<List<LocationResponse>> getUserLocation() throws LocationException,LocationNotFound {
         List<LocationResponse> response= userDao.getAllUserLocation();
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping(path="/send-otp/{email}")
+    public ResponseEntity<Integer> getOtp(@PathVariable String email) throws EmailException {
+        Integer response= userDao.sendOtp(email);
+        return ResponseEntity.ok(response);
+    }
+    @PutMapping(path="/update-password/{email}/{password}")
+    public ResponseEntity<String> updatePassword(@PathVariable String email
+            ,@PathVariable String password) throws UpdatePasswordException {
+        String response= userDao.updatePassword(email,password);
         return ResponseEntity.ok(response);
     }
 }

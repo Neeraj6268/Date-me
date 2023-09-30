@@ -3,7 +3,7 @@ package com.myapp.impl;
 import com.myapp.dao.ImageDao;
 import com.myapp.entity.Image;
 import com.myapp.repositry.ImageRepositry;
-import com.myapp.util.ImageUtil;
+import com.myapp.utility.ImageUtility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,13 +20,13 @@ public class ImageDaoImpl implements ImageDao {
         Image pImage = new Image();
         pImage.setName(file.getOriginalFilename());
         pImage.setType(file.getContentType());
-        pImage.setImage(ImageUtil.compressImage(file.getBytes()));
+        pImage.setImage(ImageUtility.compressImage(file.getBytes()));
         return imageRepositry.save(pImage);
     }
 
     @Override
     public byte[] downloadImage(String fileName) {
         Optional<Image> imageData = imageRepositry.findByName(fileName);
-        return ImageUtil.decompressImage(imageData.get().getImage());
+        return ImageUtility.decompressImage(imageData.get().getImage());
     }
 }

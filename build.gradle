@@ -37,6 +37,8 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
 	implementation 'org.springframework.security:spring-security-crypto:6.1.2'
+	implementation 'org.eclipse.angus:jakarta.mail:2.0.2'
+	implementation 'org.springframework:spring-context-support:6.0.12'
 	compileOnly 'org.projectlombok:lombok'
 	runtimeOnly 'com.mysql:mysql-connector-j'
 	annotationProcessor 'org.projectlombok:lombok'

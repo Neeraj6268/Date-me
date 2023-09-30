@@ -1,11 +1,11 @@
-package com.myapp.util;
+package com.myapp.utility;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
-public class ImageUtil {
+public class ImageUtility {
     public static byte[] compressImage(byte[] data) throws IOException {
         Deflater deflater = new Deflater();
         deflater.setLevel(Deflater.BEST_COMPRESSION);

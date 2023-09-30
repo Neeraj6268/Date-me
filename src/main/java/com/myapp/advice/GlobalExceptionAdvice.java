@@ -1,12 +1,6 @@
 package com.myapp.advice;
 
-import com.myapp.exception.LocationException;
-import com.myapp.exception.LocationNotFound;
-import com.myapp.exception.LoginException;
-import com.myapp.exception.SignupException;
-import com.myapp.exception.UpdateException;
-import com.myapp.exception.UpdateStatusException;
-import com.myapp.exception.WaitingListException;
+import com.myapp.exception.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -62,6 +56,18 @@ public class GlobalExceptionAdvice {
     public ResponseEntity<Map<String, String>> handleStatusUpdateException(UpdateStatusException updateStatusException) {
         HashMap<String, String> response = new HashMap<>();
         response.put("message", updateStatusException.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+    @ExceptionHandler(EmailException.class)
+    public ResponseEntity<Map<String, String>> handleEmailException(EmailException emailException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", emailException.getMessage());
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+    @ExceptionHandler(UpdatePasswordException.class)
+    public ResponseEntity<Map<String, String>> handleUpdatePasswordException(UpdatePasswordException updatePasswordException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", updatePasswordException.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 }

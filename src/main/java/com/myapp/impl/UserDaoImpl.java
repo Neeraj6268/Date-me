@@ -6,21 +6,17 @@ import com.myapp.dto.LoginDto;
 import com.myapp.dto.UpdateUserProfileDto;
 import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
-import com.myapp.entity.Location;
 import com.myapp.entity.User;
-import com.myapp.exception.LocationException;
-import com.myapp.exception.LocationNotFound;
-import com.myapp.exception.LoginException;
-import com.myapp.exception.SignupException;
-import com.myapp.exception.UpdateException;
-import com.myapp.exception.UpdateStatusException;
-import com.myapp.exception.WaitingListException;
+import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
 import com.myapp.repositry.UserRepositry;
-import com.myapp.util.ImageUtil;
+import com.myapp.utility.EmailUtility;
+import com.myapp.utility.ImageUtility;
+import com.myapp.utility.OtpUtility;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -38,6 +34,9 @@ public class UserDaoImpl implements UserDao {
     private UserRepositry userRepositry;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Lazy
+    @Autowired
+    private EmailUtility emailUtility;
 
     @Override
     public SignupResponse addUser(UserDto userDto) throws SignupException {
@@ -163,7 +162,7 @@ public class UserDaoImpl implements UserDao {
         }
         else{
             try{
-                foundUser.setProfilePhoto(ImageUtil.compressImage(updateUserProfileDto.getProfilePhoto().getBytes()));
+                foundUser.setProfilePhoto(ImageUtility.compressImage(updateUserProfileDto.getProfilePhoto().getBytes()));
             }
             catch(IOException exception){
                 throw new UpdateException(exception.getMessage());
@@ -272,6 +271,38 @@ public class UserDaoImpl implements UserDao {
         }
         return allUserLocations;
 
+    }
+
+    @Override
+    public Integer sendOtp(String email)throws EmailException  {
+       Integer otp= OtpUtility.generateOTP(6);
+        String message = "Dear User,\n" +
+                "\n" +
+                "You have requested to reset your password for your cherishmate account. To proceed with the password reset, please use the following One-Time Password (OTP):\n" +
+                "\n" +
+                "OTP: " +otp +" \n"+
+                "\n" +
+                "Please enter this OTP on the password reset page to complete the process. This OTP is valid for a limited time.\n" +
+                "\n" +
+                "If you did not initiate this password reset request, please disregard this email. Your account security is important to us.\n" +
+                "\n" +
+                "Thank you for using cherishmate.";
+        this.emailUtility.send(email, " Password Reset OTP", message);
+        return otp;
+    }
+
+    @Override
+    public String updatePassword(String email, String password) throws UpdatePasswordException {
+        User foundUser=userRepositry.findByEmail(email);
+        if(foundUser==null){
+            throw new UpdatePasswordException("Wrong Email Id");
+        }
+        foundUser.setPassword( this.passwordEncoder.encode(password));
+        User savedUser=userRepositry.save(foundUser);
+        if(savedUser==null){
+            throw new UpdatePasswordException("Something Went Wrong, Please Try Again Later!!");
+        }
+        return "Password Updated Successfully!";
     }
 
 }

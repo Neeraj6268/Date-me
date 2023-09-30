@@ -5,13 +5,7 @@ import com.myapp.dto.LoginDto;
 import com.myapp.dto.UpdateUserProfileDto;
 import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
-import com.myapp.exception.LocationException;
-import com.myapp.exception.LocationNotFound;
-import com.myapp.exception.LoginException;
-import com.myapp.exception.SignupException;
-import com.myapp.exception.UpdateException;
-import com.myapp.exception.UpdateStatusException;
-import com.myapp.exception.WaitingListException;
+import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
@@ -32,4 +26,6 @@ public interface UserDao {
     String setUserLocation(LocationDto loginDto)throws LocationException;
     LocationResponse getUserLocation(String email)throws LocationException,LocationNotFound;
     List<LocationResponse> getAllUserLocation()throws LocationException,LocationNotFound;
+    Integer sendOtp(String email)throws EmailException;
+    String updatePassword(String email,String password)throws UpdatePasswordException;
 }
