@@ -11,8 +11,8 @@ services:
        - 9060:9060
       networks:
        - mynet
-      links:
-       - db:db
+      depends_on:
+       - db
   db:
    image: mysql
    privileged: true
