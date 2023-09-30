@@ -1,0 +1,36 @@
+services:
+  app:
+      container_name: myappcontainer
+      build:
+      context: .
+      dockerfile: Dockerfile
+      tty: true
+      volumes:
+       - ../..:/workspaces:cached
+      ports:
+       - 9060:9060
+      networks:
+       - mynet
+      links:
+       - db:db
+  db:
+   image: mysql
+   privileged: true
+   restart: always
+   container_name: standalone-mysql
+   environment:
+    MYSQL_HOST: containers-us-west-41.railway.app
+    MYSQL_ROOT_PASSWORD: sZ3aDjW5nqCg7Pet12Yf
+    MYSQL_USER: root
+    MYSQL_PASSWORD: sZ3aDjW5nqCg7Pet12Yf
+    MYSQL_DATABASE: railway
+   volumes:
+    - perconadata:/var/lib/mysql
+   ports:
+    - 5871:5871
+   networks:
+    - mynet
+networks:
+  mynet:
+volumes:
+  perconadata:
