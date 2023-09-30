@@ -3,8 +3,8 @@ services:
  api_service:
   build: .
   restart: always
-  ports:
-  - "8080:8080"
+#  ports:
+#  - "8080:8080"
   networks:
     - springapimysql-net
   environment:
@@ -17,14 +17,14 @@ services:
  mysqldb:
   image: "mysql"
   restart: always
-  ports:
-  - "3306:3306"
+#  ports:
+#  - "3306:3306"
   networks:
     - springapimysql-net
   environment:
-   MYSQL_DATABASE: dateme
-   MYSQL_USER: root
-   MYSQL_PASSWORD: 6268
-   MYSQL_ROOT_PASSWORD: 6268
+   MYSQL_DATABASE: ${MYSQLDATABASE}
+   MYSQL_USER: ${MYSQLUSER}
+   MYSQL_PASSWORD: ${MYSQLPASSWORD}
+   MYSQL_ROOT_PASSWORD: ${MYSQLPASSWORD}
 networks:
   springapimysql-net:
