@@ -8,7 +8,7 @@ services:
       volumes:
        - ../..:/workspaces:cached
       ports:
-       - 9060:9060
+       - 8080:8080
       networks:
        - mynet
       depends_on:
@@ -19,7 +19,7 @@ services:
    restart: always
    container_name: standalone-mysql
    environment:
-    MYSQL_HOST: containers-us-west-41.railway.app  
+    MYSQL_HOST: containers-us-west-41.railway.app
     MYSQL_ROOT_PASSWORD: sZ3aDjW5nqCg7Pet12Yf
     MYSQL_USER: root
     MYSQL_PASSWORD: sZ3aDjW5nqCg7Pet12Yf
