@@ -17,7 +17,8 @@ public interface UserDao {
     SignupResponse addUser(UserDto userDTO) throws SignupException;
     LoginMessage loginUser(LoginDto loginDTO) throws LoginException;
     List<WaitingListUsersDto> getWaitingListUserDetails(String email,String status) throws WaitingListException;
-    List<WaitingListUsersDto> getWaitingListUserDetailsForSelectedgender(String email,String gender,String status);
+    List<WaitingListUsersDto> getWaitingListUserDetailsForSelectedgender(String email,String gender
+            ,String status)throws WaitingListException;
     boolean setStatusToConnected(String email)throws UpdateStatusException;
     boolean setStatusToDisconnected(String email)throws UpdateStatusException;
     String updateProfile(UpdateUserProfileDto updateUserProfileDto)throws UpdateException;

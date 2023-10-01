@@ -43,7 +43,7 @@ public class UserController {
     }
     @GetMapping(path = "/waiting-list-users-for-selected-gender/{email}/{gender}/{status}")
     public ResponseEntity<List<WaitingListUsersDto>> getWaitingListUsersForSelectedGender(@PathVariable String email
-            ,@PathVariable String gender,@PathVariable String status){
+            ,@PathVariable String gender,@PathVariable String status)throws WaitingListException{
         return ResponseEntity.ok(userDao.getWaitingListUserDetailsForSelectedgender(email,gender,status));
     }
 

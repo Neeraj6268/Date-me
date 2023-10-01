@@ -2,7 +2,7 @@ package com.myapp.utility;
 import java.util.Random;
 public class OtpUtility {
     public static Integer generateOTP(int length) {
-        Integer number=454534;
+        Integer number=5634;
         // Define the characters allowed in the OTP
         String allowedChars = "0123456789";
 

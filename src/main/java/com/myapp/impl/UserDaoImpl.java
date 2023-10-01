@@ -17,6 +17,7 @@ import com.myapp.utility.ImageUtility;
 import com.myapp.utility.OtpUtility;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -85,8 +86,16 @@ public class UserDaoImpl implements UserDao {
             throws WaitingListException {
         List<WaitingListUsersDto> waitingListUsers = new ArrayList<>();
         User userTemp = userRepositry.findByEmail(email);
+        if(userTemp==null){
+            throw new WaitingListException("Something Went Wrong");
+        }
         userTemp.setStatus(status);
-        userRepositry.save(userTemp);
+        try{
+            userRepositry.save(userTemp);
+        }
+        catch (OptimisticLockingFailureException exception){
+            throw new WaitingListException(exception.getMessage());
+        }
         List<User> users = userRepositry.findAll();
 
         for (User user : users) {
@@ -109,11 +118,19 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public List<WaitingListUsersDto> getWaitingListUserDetailsForSelectedgender(String email, String gender,
-            String status) {
+            String status)throws WaitingListException {
         List<WaitingListUsersDto> waitingListUsers = new ArrayList<>();
         User userTemp = userRepositry.findByEmail(email);
+        if (userTemp==null){
+            throw new WaitingListException("Something Went Wrong");
+        }
         userTemp.setStatus(status);
-        userRepositry.save(userTemp);
+        try{
+            userRepositry.save(userTemp);
+        }
+        catch (OptimisticLockingFailureException exception){
+            throw new WaitingListException(exception.getMessage());
+        }
         List<User> users = userRepositry.findAll();
         for (User user : users) {
             if (user.getStatus().equalsIgnoreCase(status) && !user.getEmail().equalsIgnoreCase(email)
@@ -178,9 +195,7 @@ public class UserDaoImpl implements UserDao {
             foundUser.setInstaProfileUrl(updateUserProfileDto.getInstaProfileUrl());
         }
         User savedUser = userRepositry.save(foundUser);
-        if (savedUser == null) {
-            throw new UpdateException("Something Went Wrong, Please Try Again Later!");
-        }
+
 
         return "Profile Updated Successfully!";
     }
@@ -275,7 +290,7 @@ public class UserDaoImpl implements UserDao {
 
     @Override
     public Integer sendOtp(String email)throws EmailException  {
-       Integer otp= OtpUtility.generateOTP(6);
+       Integer otp= OtpUtility.generateOTP(4);
         String message = "Dear User,\n" +
                 "\n" +
                 "You have requested to reset your password for your cherishmate account. To proceed with the password reset, please use the following One-Time Password (OTP):\n" +
