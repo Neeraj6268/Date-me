@@ -11,6 +11,7 @@ import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
+import com.myapp.payload.response.UpdatePasswordResponse;
 import com.myapp.repositry.UserRepositry;
 import com.myapp.utility.EmailUtility;
 import com.myapp.utility.ImageUtility;
@@ -69,7 +70,7 @@ public class UserDaoImpl implements UserDao {
                 if (user.isPresent()) {
                     return new LoginMessage(foundUser.getId(), "Login Success", foundUser.getName(),
                             foundUser.getEmail(), foundUser.getFbProfileUrl(), foundUser.getInstaProfileUrl(),
-                            foundUser.isPaidUser(), null);
+                            foundUser.isPaidUser(), null,foundUser.getGender());
                 } else {
                     throw new LoginException("Something went wrong!!");
                 }
@@ -307,7 +308,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public String updatePassword(String email, String password) throws UpdatePasswordException {
+    public UpdatePasswordResponse updatePassword(String email, String password) throws UpdatePasswordException {
         User foundUser=userRepositry.findByEmail(email);
         if(foundUser==null){
             throw new UpdatePasswordException("Wrong Email Id");
@@ -317,7 +318,9 @@ public class UserDaoImpl implements UserDao {
         if(savedUser==null){
             throw new UpdatePasswordException("Something Went Wrong, Please Try Again Later!!");
         }
-        return "Password Updated Successfully!";
+        UpdatePasswordResponse updatePasswordResponse=new UpdatePasswordResponse();
+        updatePasswordResponse.setMsg("Password Updated Successfully!");
+        return updatePasswordResponse;
     }
 
 }

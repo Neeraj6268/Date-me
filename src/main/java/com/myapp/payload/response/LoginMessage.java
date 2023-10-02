@@ -16,4 +16,5 @@ public class LoginMessage {
     private String instaProfileUrl;
     private boolean isPaidUser;
     private byte[] profilePhoto;
+    private String gender;
 }

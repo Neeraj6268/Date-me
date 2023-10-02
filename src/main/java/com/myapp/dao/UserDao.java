@@ -9,6 +9,7 @@ import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
+import com.myapp.payload.response.UpdatePasswordResponse;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -28,5 +29,5 @@ public interface UserDao {
     LocationResponse getUserLocation(String email)throws LocationException,LocationNotFound;
     List<LocationResponse> getAllUserLocation()throws LocationException,LocationNotFound;
     Integer sendOtp(String email)throws EmailException;
-    String updatePassword(String email,String password)throws UpdatePasswordException;
+    UpdatePasswordResponse updatePassword(String email, String password)throws UpdatePasswordException;
 }

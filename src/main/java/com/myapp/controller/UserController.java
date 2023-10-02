@@ -10,6 +10,7 @@ import com.myapp.exception.*;
 import com.myapp.payload.response.LocationResponse;
 import com.myapp.payload.response.LoginMessage;
 import com.myapp.payload.response.SignupResponse;
+import com.myapp.payload.response.UpdatePasswordResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -86,9 +87,9 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
     @PutMapping(path="/update-password/{email}/{password}")
-    public ResponseEntity<String> updatePassword(@PathVariable String email
-            ,@PathVariable String password) throws UpdatePasswordException {
-        String response= userDao.updatePassword(email,password);
+    public ResponseEntity<UpdatePasswordResponse> updatePassword(@PathVariable String email
+            , @PathVariable String password) throws UpdatePasswordException {
+        UpdatePasswordResponse response= userDao.updatePassword(email,password);
         return ResponseEntity.ok(response);
     }
 }
