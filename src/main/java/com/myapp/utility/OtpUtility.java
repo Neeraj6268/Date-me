@@ -17,13 +17,16 @@ public class OtpUtility {
             int index = random.nextInt(allowedChars.length());
             otp.append(allowedChars.charAt(index));
         }
-//        if(otp.length())
+
         // Convert the StringBuilder to a String and return the OTP
          String temp= otp.toString();
         try {
              number = Integer.parseInt(temp);
         } catch (NumberFormatException e) {
             System.err.println("Invalid integer format");
+        }
+        if(number<1000){
+            number += 1000;
         }
         return number;
     }

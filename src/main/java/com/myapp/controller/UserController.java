@@ -7,10 +7,7 @@ import com.myapp.dto.UpdateUserProfileDto;
 import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
 import com.myapp.exception.*;
-import com.myapp.payload.response.LocationResponse;
-import com.myapp.payload.response.LoginMessage;
-import com.myapp.payload.response.SignupResponse;
-import com.myapp.payload.response.UpdatePasswordResponse;
+import com.myapp.payload.response.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -57,8 +54,8 @@ public class UserController {
          return ResponseEntity.ok( userDao.setStatusToDisconnected(email));
     }
     @PutMapping(path = "/update-profile")
-    public ResponseEntity<String> updateProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
-        String response= userDao.updateProfile(updateUserProfileDto);
+    public ResponseEntity<UpdateProfileResponse> updateProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
+        UpdateProfileResponse response= userDao.updateProfile(updateUserProfileDto);
         return ResponseEntity.ok(response);
     }
     @PostMapping(path = "/save-image")
@@ -67,8 +64,8 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
     @PutMapping(path = "/set-location")
-    public ResponseEntity<String> setUserLocation(@RequestBody LocationDto locationDto) throws LocationException {
-        String response= userDao.setUserLocation(locationDto);
+    public ResponseEntity<SetLocationResponse> setUserLocation(@RequestBody LocationDto locationDto) throws LocationException {
+        SetLocationResponse response= userDao.setUserLocation(locationDto);
         return ResponseEntity.ok(response);
     }
     @GetMapping(path="/get-location/{email}")

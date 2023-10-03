@@ -2,6 +2,7 @@ package com.myapp.controller;
 
 import com.myapp.dao.FeedbackDao;
 import com.myapp.dto.FeedbackDto;
+import com.myapp.payload.response.SaveFeedbackResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,8 +15,8 @@ public class FeedbackController {
     private FeedbackDao feedbackDao;
 
     @PostMapping(path = "/savefeedback")
-    public ResponseEntity<String> saveFeedback(@RequestBody FeedbackDto feedbackDto){
-        String response= feedbackDao.saveFeedback(feedbackDto);
+    public ResponseEntity<SaveFeedbackResponse> saveFeedback(@RequestBody FeedbackDto feedbackDto){
+        SaveFeedbackResponse response= feedbackDao.saveFeedback(feedbackDto);
         return ResponseEntity.ok(response);
     }
 

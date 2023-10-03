@@ -3,6 +3,7 @@ package com.myapp.impl;
 import com.myapp.dao.FeedbackDao;
 import com.myapp.dto.FeedbackDto;
 import com.myapp.entity.Feedback;
+import com.myapp.payload.response.SaveFeedbackResponse;
 import com.myapp.repositry.FeedbackRepositry;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -12,11 +13,15 @@ public class FeedbackDaoImpl implements FeedbackDao {
     @Autowired
     private FeedbackRepositry feedbackRepositry;
     @Override
-    public String saveFeedback(FeedbackDto feedbackDto) {
+    public SaveFeedbackResponse saveFeedback(FeedbackDto feedbackDto) {
         Feedback feedback=new Feedback(feedbackDto.getId(),feedbackDto.getName(),
                 feedbackDto.getEmail(),feedbackDto.getFeedbackMessage());
         feedbackRepositry.save(feedback);
-        return "FeedBack Save Successfully!!";
+
+        SaveFeedbackResponse saveFeedbackResponse=
+                new SaveFeedbackResponse("FeedBack Save Successfully!!");
+
+        return saveFeedbackResponse;
     }
 
     @Override

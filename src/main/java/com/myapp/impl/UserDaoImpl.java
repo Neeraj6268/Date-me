@@ -8,10 +8,7 @@ import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
 import com.myapp.entity.User;
 import com.myapp.exception.*;
-import com.myapp.payload.response.LocationResponse;
-import com.myapp.payload.response.LoginMessage;
-import com.myapp.payload.response.SignupResponse;
-import com.myapp.payload.response.UpdatePasswordResponse;
+import com.myapp.payload.response.*;
 import com.myapp.repositry.UserRepositry;
 import com.myapp.utility.EmailUtility;
 import com.myapp.utility.ImageUtility;
@@ -170,7 +167,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public String updateProfile(UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
+    public UpdateProfileResponse updateProfile(UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
         User foundUser = userRepositry.findByEmail(updateUserProfileDto.getEmail());
         if (foundUser == null) {
             throw new UpdateException("Something Went Wrong, Please Try Again Later!");
@@ -195,10 +192,18 @@ public class UserDaoImpl implements UserDao {
         if (!updateUserProfileDto.getInstaProfileUrl().isBlank()) {
             foundUser.setInstaProfileUrl(updateUserProfileDto.getInstaProfileUrl());
         }
-        User savedUser = userRepositry.save(foundUser);
+        userRepositry.save(foundUser);
 
+        UpdateProfileResponse updateProfileResponse=new UpdateProfileResponse();
+        updateProfileResponse.setName(foundUser.getName());
+        updateProfileResponse.setEmail(foundUser.getEmail());
+        updateProfileResponse.setMessage("Profile Updated Successfully!");
+        updateProfileResponse.setFbProfileUrl(foundUser.getFbProfileUrl());
+        updateProfileResponse.setInstaProfileUrl(foundUser.getInstaProfileUrl());
+        updateProfileResponse.setGender(foundUser.getGender());
+        updateProfileResponse.setProfilePhoto(foundUser.getProfilePhoto());
 
-        return "Profile Updated Successfully!";
+        return updateProfileResponse;
     }
 
     @Override
@@ -230,7 +235,7 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public String setUserLocation(LocationDto loginDto) throws LocationException {
+    public SetLocationResponse setUserLocation(LocationDto loginDto) throws LocationException {
         User foundUser = userRepositry.findByEmail(loginDto.getEmail());
         if (foundUser == null) {
             throw new LocationException("Something Went Wrong, User Not Found By Email.");
@@ -239,7 +244,7 @@ public class UserDaoImpl implements UserDao {
         foundUser.setCurrLongitude(loginDto.getCurrLongitude());
         userRepositry.save(foundUser);
 
-        return "User Location Updated Successfully!";
+        return new SetLocationResponse("User Location Updated Successfully!");
     }
 
     @Override

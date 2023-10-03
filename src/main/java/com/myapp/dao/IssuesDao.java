@@ -1,7 +1,8 @@
 package com.myapp.dao;
 
 import com.myapp.dto.IssuesDto;
+import com.myapp.payload.response.SaveIssuesResponse;
 
 public interface IssuesDao {
-    public String saveIssue(IssuesDto issuesDto);
+    public SaveIssuesResponse saveIssue(IssuesDto issuesDto);
 }
