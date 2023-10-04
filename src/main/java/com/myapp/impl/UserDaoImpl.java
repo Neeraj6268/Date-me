@@ -172,7 +172,7 @@ public class UserDaoImpl implements UserDao {
         if (foundUser == null) {
             throw new UpdateException("Something Went Wrong, Please Try Again Later!");
         }
-        if (updateUserProfileDto.getProfilePhoto().isEmpty()) {
+        if (updateUserProfileDto.getProfilePhoto()!=null && updateUserProfileDto.getProfilePhoto().isEmpty()) {
            foundUser.setProfilePhoto(null);
         }
         else{
