@@ -13,15 +13,12 @@ public class FeedbackDaoImpl implements FeedbackDao {
     @Autowired
     private FeedbackRepositry feedbackRepositry;
     @Override
-    public SaveFeedbackResponse saveFeedback(FeedbackDto feedbackDto) {
+    public void saveFeedback(FeedbackDto feedbackDto) {
         Feedback feedback=new Feedback(feedbackDto.getId(),feedbackDto.getName(),
                 feedbackDto.getEmail(),feedbackDto.getFeedbackMessage());
         feedbackRepositry.save(feedback);
 
-        SaveFeedbackResponse saveFeedbackResponse=
-                new SaveFeedbackResponse("FeedBack Save Successfully!!");
 
-        return saveFeedbackResponse;
     }
 
     @Override

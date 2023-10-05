@@ -4,5 +4,5 @@ import com.myapp.dto.IssuesDto;
 import com.myapp.payload.response.SaveIssuesResponse;
 
 public interface IssuesDao {
-    public SaveIssuesResponse saveIssue(IssuesDto issuesDto);
+    public void saveIssue(IssuesDto issuesDto);
 }

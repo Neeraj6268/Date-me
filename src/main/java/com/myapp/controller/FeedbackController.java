@@ -4,6 +4,7 @@ import com.myapp.dao.FeedbackDao;
 import com.myapp.dto.FeedbackDto;
 import com.myapp.payload.response.SaveFeedbackResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,9 +16,10 @@ public class FeedbackController {
     private FeedbackDao feedbackDao;
 
     @PostMapping(path = "/savefeedback")
-    public ResponseEntity<SaveFeedbackResponse> saveFeedback(@RequestBody FeedbackDto feedbackDto){
-        SaveFeedbackResponse response= feedbackDao.saveFeedback(feedbackDto);
-        return ResponseEntity.ok(response);
+    @ResponseStatus(code = HttpStatus.OK)
+    public void saveFeedback(@RequestBody FeedbackDto feedbackDto){
+        feedbackDao.saveFeedback(feedbackDto);
+//        return ResponseEntity.ok(response);
     }
 
     @GetMapping(path = "/getfeedback/{email}")

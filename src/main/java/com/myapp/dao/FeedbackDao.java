@@ -4,6 +4,6 @@ import com.myapp.dto.FeedbackDto;
 import com.myapp.payload.response.SaveFeedbackResponse;
 
 public interface FeedbackDao {
-    public SaveFeedbackResponse saveFeedback(FeedbackDto feedbackDto);
+    public void saveFeedback(FeedbackDto feedbackDto);
     public FeedbackDto getFeedbackByEmail(String email);
 }
