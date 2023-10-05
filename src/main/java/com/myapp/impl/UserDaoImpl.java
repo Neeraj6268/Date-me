@@ -13,6 +13,7 @@ import com.myapp.repositry.UserRepositry;
 import com.myapp.utility.EmailUtility;
 import com.myapp.utility.ImageUtility;
 import com.myapp.utility.OtpUtility;
+import com.myapp.utility.StringToUserConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.dao.OptimisticLockingFailureException;
@@ -26,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 @Service
 public class UserDaoImpl implements UserDao {
@@ -36,6 +38,7 @@ public class UserDaoImpl implements UserDao {
     @Lazy
     @Autowired
     private EmailUtility emailUtility;
+    private static final Logger logger = Logger.getLogger(UserDaoImpl.class.getName());
 
     @Override
     public SignupResponse addUser(UserDto userDto) throws SignupException {
@@ -167,18 +170,23 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public UpdateProfileResponse updateProfile(UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
+    public UpdateProfileResponse updateProfile(
+            UpdateUserProfileDto updateUserProfileDto,MultipartFile profilePhoto)
+            throws UpdateException {
+        logger.info("updateUserProfileDto: " + updateUserProfileDto + ", profilePhoto: " + profilePhoto);
+//        StringToUserConverter stringToUserConverter=new StringToUserConverter();
+//        User updateUserProfileDto= stringToUserConverter.convert(profileDetails);
         User foundUser = userRepositry.findByEmail(updateUserProfileDto.getEmail());
         if (foundUser == null) {
             throw new UpdateException("Something Went Wrong, Please Try Again Later!");
         }
-        if (updateUserProfileDto.getProfilePhoto()==null) {
+        if (profilePhoto==null) {
             System.out.println("Inside profile if");
            foundUser.setProfilePhoto(null);
         }
         else{
             try{
-                foundUser.setProfilePhoto(ImageUtility.compressImage(updateUserProfileDto.getProfilePhoto().getBytes()));
+                foundUser.setProfilePhoto(ImageUtility.compressImage(profilePhoto.getBytes()));
             }
             catch(IOException exception){
                 throw new UpdateException(exception.getMessage());
@@ -187,10 +195,10 @@ public class UserDaoImpl implements UserDao {
 
         foundUser.setName(updateUserProfileDto.getName());
         foundUser.setGender(updateUserProfileDto.getGender());
-        if (!updateUserProfileDto.getFbProfileUrl().isBlank()) {
+        if (updateUserProfileDto.getFbProfileUrl()!=null && !updateUserProfileDto.getFbProfileUrl().isBlank()) {
             foundUser.setFbProfileUrl(updateUserProfileDto.getFbProfileUrl());
         }
-        if (!updateUserProfileDto.getInstaProfileUrl().isBlank()) {
+        if (updateUserProfileDto.getInstaProfileUrl()!=null && !updateUserProfileDto.getInstaProfileUrl().isBlank()) {
             foundUser.setInstaProfileUrl(updateUserProfileDto.getInstaProfileUrl());
         }
         userRepositry.save(foundUser);

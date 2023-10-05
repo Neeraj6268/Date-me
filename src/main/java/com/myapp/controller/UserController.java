@@ -8,11 +8,13 @@ import com.myapp.dto.UserDto;
 import com.myapp.dto.WaitingListUsersDto;
 import com.myapp.exception.*;
 import com.myapp.payload.response.*;
+import com.myapp.utility.StringToUserConverter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -54,8 +56,22 @@ public class UserController {
          return ResponseEntity.ok( userDao.setStatusToDisconnected(email));
     }
     @PutMapping(path = "/update-profile")
-    public ResponseEntity<UpdateProfileResponse> updateProfile(@RequestBody UpdateUserProfileDto updateUserProfileDto) throws UpdateException {
-        UpdateProfileResponse response= userDao.updateProfile(updateUserProfileDto);
+    public ResponseEntity<UpdateProfileResponse> updateProfile
+            (@RequestParam("updateUserProfileDto") String updateUserProfileDto,
+             @RequestParam("profilePhoto") MultipartFile profilePhoto) throws UpdateException {
+        System.out.println(updateUserProfileDto);
+        System.out.println(profilePhoto.toString());
+        StringToUserConverter converter=new StringToUserConverter();
+        UpdateUserProfileDto updateUserProfileDto1=converter.convert(updateUserProfileDto);
+        UpdateProfileResponse response= userDao.updateProfile(updateUserProfileDto1,profilePhoto);
+
+
+//        try{
+//            System.out.println(profilePhoto.toString());
+//        }
+//        catch (IOException e){
+//            System.out.println(e.getMessage());
+//        }
         return ResponseEntity.ok(response);
     }
     @PostMapping(path = "/save-image")
