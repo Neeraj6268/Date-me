@@ -19,7 +19,8 @@ public interface UserDao {
             ,String status)throws WaitingListException;
     boolean setStatusToConnected(String email)throws UpdateStatusException;
     boolean setStatusToDisconnected(String email)throws UpdateStatusException;
-    UpdateProfileResponse updateProfile(UpdateUserProfileDto updateUserProfileDto,MultipartFile profilePhoto)throws UpdateException;
+    UpdateProfileResponse updateProfile(UpdateUserProfileDto updateUserProfileDto)throws UpdateException;
+    UpdateProfilePhotoResponse updateProfilePhoto(String email,MultipartFile profilePhoto)throws UpdateException;
     boolean saveImage(MultipartFile file) throws UpdateException;
     String generateOtp(UserDto userDto) throws SignupException;
     SetLocationResponse setUserLocation(LocationDto loginDto)throws LocationException;

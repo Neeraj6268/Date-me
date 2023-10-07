@@ -15,6 +15,5 @@ public class UpdateProfileResponse {
     private String email;
     private String fbProfileUrl;
     private String instaProfileUrl;
-    private byte[] profilePhoto;
     private String gender;
 }

@@ -170,28 +170,16 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public UpdateProfileResponse updateProfile(
-            UpdateUserProfileDto updateUserProfileDto,MultipartFile profilePhoto)
+    public UpdateProfileResponse updateProfile(UpdateUserProfileDto updateUserProfileDto)
             throws UpdateException {
-        logger.info("updateUserProfileDto: " + updateUserProfileDto + ", profilePhoto: " + profilePhoto);
+        logger.info("updateUserProfileDto: " + updateUserProfileDto );
 //        StringToUserConverter stringToUserConverter=new StringToUserConverter();
 //        User updateUserProfileDto= stringToUserConverter.convert(profileDetails);
         User foundUser = userRepositry.findByEmail(updateUserProfileDto.getEmail());
         if (foundUser == null) {
             throw new UpdateException("Something Went Wrong, Please Try Again Later!");
         }
-        if (profilePhoto==null) {
-            System.out.println("Inside profile if");
-           foundUser.setProfilePhoto(null);
-        }
-        else{
-            try{
-                foundUser.setProfilePhoto(ImageUtility.compressImage(profilePhoto.getBytes()));
-            }
-            catch(IOException exception){
-                throw new UpdateException(exception.getMessage());
-            }
-        }
+
 
         foundUser.setName(updateUserProfileDto.getName());
         foundUser.setGender(updateUserProfileDto.getGender());
@@ -201,18 +189,40 @@ public class UserDaoImpl implements UserDao {
         if (updateUserProfileDto.getInstaProfileUrl()!=null && !updateUserProfileDto.getInstaProfileUrl().isBlank()) {
             foundUser.setInstaProfileUrl(updateUserProfileDto.getInstaProfileUrl());
         }
-        userRepositry.save(foundUser);
+        User savedUser=userRepositry.save(foundUser);
 
         UpdateProfileResponse updateProfileResponse=new UpdateProfileResponse();
-        updateProfileResponse.setName(foundUser.getName());
-        updateProfileResponse.setEmail(foundUser.getEmail());
+        updateProfileResponse.setName(savedUser.getName());
+        updateProfileResponse.setEmail(savedUser.getEmail());
         updateProfileResponse.setMessage("Profile Updated Successfully!");
-        updateProfileResponse.setFbProfileUrl(foundUser.getFbProfileUrl());
-        updateProfileResponse.setInstaProfileUrl(foundUser.getInstaProfileUrl());
-        updateProfileResponse.setGender(foundUser.getGender());
-        updateProfileResponse.setProfilePhoto(foundUser.getProfilePhoto());
+        updateProfileResponse.setFbProfileUrl(savedUser.getFbProfileUrl());
+        updateProfileResponse.setInstaProfileUrl(savedUser.getInstaProfileUrl());
+        updateProfileResponse.setGender(savedUser.getGender());
 
         return updateProfileResponse;
+    }
+
+    @Override
+    public UpdateProfilePhotoResponse updateProfilePhoto(String email,MultipartFile profilePhoto) throws UpdateException {
+        logger.info( ", profilePhoto: " + profilePhoto);
+        User foundUser = userRepositry.findByEmail(email);
+        if (foundUser == null) {
+            throw new UpdateException("Something Went Wrong, Please Try Again Later!");
+        }
+        if (profilePhoto==null) {
+            System.out.println("Inside profile if");
+            foundUser.setProfilePhoto(null);
+        }
+        else{
+            try{
+                foundUser.setProfilePhoto(ImageUtility.compressImage(profilePhoto.getBytes()));
+            }
+            catch(IOException exception){
+                throw new UpdateException(exception.getMessage());
+            }
+        }
+        User savedUser= userRepositry.save(foundUser);
+        return new UpdateProfilePhotoResponse(savedUser.getProfilePhoto());
     }
 
     @Override
