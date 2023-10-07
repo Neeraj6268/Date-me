@@ -222,7 +222,8 @@ public class UserDaoImpl implements UserDao {
             }
         }
         User savedUser= userRepositry.save(foundUser);
-        return new UpdateProfilePhotoResponse(savedUser.getProfilePhoto());
+        UpdateProfilePhotoResponse updateProfilePhotoResponse=new UpdateProfilePhotoResponse( ImageUtility.decompressImage(savedUser.getProfilePhoto()));
+        return updateProfilePhotoResponse;
     }
 
     @Override

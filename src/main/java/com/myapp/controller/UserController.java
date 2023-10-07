@@ -10,6 +10,8 @@ import com.myapp.exception.*;
 import com.myapp.payload.response.*;
 import com.myapp.utility.StringToUserConverter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -73,6 +75,7 @@ public class UserController {
 //        UpdateUserProfileDto updateUserProfileDto1=converter.convert(updateUserProfileDto);
         UpdateProfilePhotoResponse response= userDao.updateProfilePhoto(email,profilePhoto);
 
+//        return ResponseEntity.status(HttpStatus.OK).contentType(MediaType.valueOf("image/png")).body(response);
         return ResponseEntity.ok(response);
     }
     @PostMapping(path = "/save-image")
