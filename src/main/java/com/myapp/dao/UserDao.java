@@ -28,4 +28,5 @@ public interface UserDao {
     List<LocationResponse> getAllUserLocation()throws LocationException,LocationNotFound;
     Integer sendOtp(String email)throws EmailException;
     UpdatePasswordResponse updatePassword(String email, String password)throws UpdatePasswordException;
+    CurrentUserResponse getCurrentUserData(String email)throws UserNotFoundException;
 }

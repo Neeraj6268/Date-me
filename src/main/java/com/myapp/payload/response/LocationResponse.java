@@ -13,4 +13,6 @@ public class LocationResponse {
     private String instaProfileUrl;
     private String currLatitude;
     private String currLongitude;
+    private String gender;
+    private byte[] profilePhoto;
 }

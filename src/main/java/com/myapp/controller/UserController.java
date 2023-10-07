@@ -109,4 +109,10 @@ public class UserController {
         UpdatePasswordResponse response= userDao.updatePassword(email,password);
         return ResponseEntity.ok(response);
     }
+    @GetMapping(path="/get-current-user/{email}")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser(@PathVariable String email
+           ) throws UserNotFoundException {
+        CurrentUserResponse response= userDao.getCurrentUserData(email);
+        return ResponseEntity.ok(response);
+    }
 }

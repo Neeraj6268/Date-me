@@ -304,6 +304,13 @@ public class UserDaoImpl implements UserDao {
                 locationResponse.setInstaProfileUrl(user.getInstaProfileUrl());
                 locationResponse.setCurrLatitude(user.getCurrLatitude());
                 locationResponse.setCurrLongitude(user.getCurrLongitude());
+                locationResponse.setGender(user.getGender());
+                if(user.getProfilePhoto()!=null){
+                    locationResponse.setProfilePhoto(ImageUtility.decompressImage(user.getProfilePhoto()));
+                }
+                else {
+                    locationResponse.setProfilePhoto(null);
+                }
                 allUserLocations.add(locationResponse);
             }
         }
@@ -346,6 +353,36 @@ public class UserDaoImpl implements UserDao {
         UpdatePasswordResponse updatePasswordResponse=new UpdatePasswordResponse();
         updatePasswordResponse.setMsg("Password Updated Successfully!");
         return updatePasswordResponse;
+    }
+
+    @Override
+    public CurrentUserResponse getCurrentUserData(String email) throws UserNotFoundException {
+        User foundUser=userRepositry.findByEmail(email);
+        if(foundUser==null){
+            throw new UserNotFoundException("User Not Found By Email");
+        }
+
+        CurrentUserResponse currentUserResponse=new CurrentUserResponse();
+
+        currentUserResponse.setId(foundUser.getId());
+        currentUserResponse.setEmail(foundUser.getEmail());
+        currentUserResponse.setName(foundUser.getName());
+        currentUserResponse.setGender(foundUser.getGender());
+        currentUserResponse.setActiveUser(foundUser.isActiveUser());
+        currentUserResponse.setPaidUser(foundUser.isPaidUser());
+        currentUserResponse.setFbProfileUrl(foundUser.getFbProfileUrl());
+        currentUserResponse.setInstaProfileUrl(foundUser.getInstaProfileUrl());
+        currentUserResponse.setProfilePhoto(foundUser.getProfilePhoto());
+        if(foundUser.getProfilePhoto()!=null){
+            currentUserResponse.setProfilePhoto(ImageUtility.decompressImage(foundUser.getProfilePhoto()));
+        }
+        else {
+            currentUserResponse.setProfilePhoto(null);
+        }
+        currentUserResponse.setCurrLatitude(foundUser.getCurrLatitude());
+        currentUserResponse.setCurrLongitude(foundUser.getCurrLongitude());
+
+        return currentUserResponse;
     }
 
 }

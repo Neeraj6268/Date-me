@@ -18,7 +18,13 @@ public class GlobalExceptionAdvice {
 
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleUserNotFoundException(UserNotFoundException userNotFoundException) {
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", userNotFoundException.getMessage());
 
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
     @ExceptionHandler(SignupException.class)
     public ResponseEntity<Map<String, String>> handleSignupException(SignupException signupException) {
         HashMap<String, String> response = new HashMap<>();
