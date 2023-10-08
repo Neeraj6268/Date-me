@@ -1,6 +1,9 @@
 package com.myapp.advice;
 
 import com.myapp.exception.*;
+import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
+import org.apache.tomcat.util.http.fileupload.impl.SizeLimitExceededException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -11,6 +14,8 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionAdvice {
+    @Value("${spring.servlet.multipart.max-file-size}")
+    private String maxFileSize;
     @ExceptionHandler(LoginException.class)
     public ResponseEntity<Map<String, String>> handleLoginException(LoginException loginException) {
         HashMap<String, String> response = new HashMap<>();
@@ -75,5 +80,17 @@ public class GlobalExceptionAdvice {
         HashMap<String, String> response = new HashMap<>();
         response.put("message", updatePasswordException.getMessage());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+    }
+    @ExceptionHandler(SizeLimitExceededException.class)
+    public ResponseEntity<Map<String,String>> handleSizeLimitException(SizeLimitExceededException sizeLimitExceededException){
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", "Image Size Is Too Large Please Upload Less "+maxFileSize+" Size Image");
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(response);
+    }
+    @ExceptionHandler(FileSizeLimitExceededException.class)
+    public ResponseEntity<Map<String,String>> handleFileSizeLimitException(FileSizeLimitExceededException fileSizeLimitExceededException){
+        HashMap<String, String> response = new HashMap<>();
+        response.put("message", "Image Size Is Too Large Please Upload Less "+maxFileSize+" Size Image");
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(response);
     }
 }

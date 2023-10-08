@@ -9,6 +9,8 @@ import com.myapp.dto.WaitingListUsersDto;
 import com.myapp.exception.*;
 import com.myapp.payload.response.*;
 import com.myapp.utility.StringToUserConverter;
+import org.apache.tomcat.util.http.fileupload.impl.FileSizeLimitExceededException;
+import org.apache.tomcat.util.http.fileupload.impl.SizeLimitExceededException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -69,7 +71,9 @@ public class UserController {
     }
     @PutMapping(path = "/update-profile-photo/{email}")
     public ResponseEntity<UpdateProfilePhotoResponse> updateProfilePhoto(@PathVariable String email
-            ,@RequestParam("profilePhoto") MultipartFile profilePhoto) throws UpdateException {
+            ,@RequestParam("profilePhoto") MultipartFile profilePhoto) throws UpdateException, SizeLimitExceededException
+    , FileSizeLimitExceededException {
+        System.out.println("Inside api...");
 
 //        StringToUserConverter converter=new StringToUserConverter();
 //        UpdateUserProfileDto updateUserProfileDto1=converter.convert(updateUserProfileDto);
@@ -113,6 +117,13 @@ public class UserController {
     public ResponseEntity<CurrentUserResponse> getCurrentUser(@PathVariable String email
            ) throws UserNotFoundException {
         CurrentUserResponse response= userDao.getCurrentUserData(email);
+        return ResponseEntity.ok(response);
+    }
+    @GetMapping(path="/get-user-status/{email}")
+    public ResponseEntity<UserStatusResponse> getUserStatus(@PathVariable String email
+    ) throws UserNotFoundException {
+        System.out.println("Inside status..");
+        UserStatusResponse response= userDao.getUserStatus(email);
         return ResponseEntity.ok(response);
     }
 }

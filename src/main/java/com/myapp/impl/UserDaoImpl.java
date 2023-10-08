@@ -385,4 +385,19 @@ public class UserDaoImpl implements UserDao {
         return currentUserResponse;
     }
 
+    @Override
+    public UserStatusResponse getUserStatus(String email) throws UserNotFoundException {
+        System.out.println("Inside get status..");
+        User foundUser=userRepositry.findByEmail(email);
+
+        if(foundUser==null){
+            throw new UserNotFoundException("User Not Found By Email");
+        }
+        System.out.println("Inside get status..");
+        UserStatusResponse userStatusResponse=new UserStatusResponse();
+        userStatusResponse.setStatus(foundUser.getStatus());
+
+        return userStatusResponse;
+    }
+
 }
