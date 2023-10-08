@@ -47,8 +47,8 @@ public class UserDaoImpl implements UserDao {
         if (userTemp == null) {
             User user = new User(userDto.getId(), userDto.getEmail(), userDto.getName(),
                     userDto.getGender(), this.passwordEncoder.encode(userDto.getPassword()),
-                    "disconnected", "NoProfileSelected", "NoProfileSelected", true, false, null,
-                    "NoLocationSelected", "NoLocationSelected");
+                    "disconnected", "NoProfileSelected", "NoProfileSelected",
+                    true, false, null, 0, 0);
             userRepositry.save(user);
             signupResponse.setMessage("Registration Successfull!");
             signupResponse.setStatus(true);
@@ -255,13 +255,13 @@ public class UserDaoImpl implements UserDao {
     }
 
     @Override
-    public SetLocationResponse setUserLocation(LocationDto loginDto) throws LocationException {
-        User foundUser = userRepositry.findByEmail(loginDto.getEmail());
+    public SetLocationResponse setUserLocation(LocationDto locationDto) throws LocationException {
+        User foundUser = userRepositry.findByEmail(locationDto.getEmail());
         if (foundUser == null) {
             throw new LocationException("Something Went Wrong, User Not Found By Email.");
         }
-        foundUser.setCurrLatitude(loginDto.getCurrLatitude());
-        foundUser.setCurrLongitude(loginDto.getCurrLongitude());
+        foundUser.setCurrLatitude(locationDto.getCurrLatitude());
+        foundUser.setCurrLongitude(locationDto.getCurrLongitude());
         userRepositry.save(foundUser);
 
         return new SetLocationResponse("User Location Updated Successfully!");
@@ -273,9 +273,10 @@ public class UserDaoImpl implements UserDao {
         if (foundUser == null) {
             throw new LocationException("Something Went Wrong, User Not Found By Email.");
         }
-        if (foundUser.getCurrLatitude().equalsIgnoreCase("NoLocationSelected")) {
+        if (foundUser.getCurrLatitude()==0) {
             throw new LocationNotFound("User Location Not Found!");
         }
+
         LocationResponse locationResponse = new LocationResponse();
         locationResponse.setId(foundUser.getId());
         locationResponse.setEmail(foundUser.getEmail());
@@ -284,6 +285,13 @@ public class UserDaoImpl implements UserDao {
         locationResponse.setInstaProfileUrl(foundUser.getInstaProfileUrl());
         locationResponse.setCurrLatitude(foundUser.getCurrLatitude());
         locationResponse.setCurrLongitude(foundUser.getCurrLongitude());
+        locationResponse.setGender(foundUser.getGender());
+        if(foundUser.getProfilePhoto()==null){
+            locationResponse.setProfilePhoto(null);
+        }else {
+            locationResponse.setProfilePhoto(ImageUtility.decompressImage(foundUser.getProfilePhoto()));
+        }
+
         return locationResponse;
     }
 
@@ -295,7 +303,7 @@ public class UserDaoImpl implements UserDao {
         }
         List<LocationResponse> allUserLocations = new ArrayList<>();
         for (User user : allUsers) {
-            if (!user.getCurrLatitude().equalsIgnoreCase("NoLocationSelected")) {
+            if ((user.getCurrLatitude() !=0) ){
                 LocationResponse locationResponse = new LocationResponse();
                 locationResponse.setId(user.getId());
                 locationResponse.setEmail(user.getEmail());

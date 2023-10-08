@@ -28,6 +28,6 @@ public class User {
     @Lob
     @Column(name = "profilePhoto",columnDefinition = "LONGBLOB")
     private byte[] profilePhoto;
-    private String currLatitude;
-    private String currLongitude;
+    private double currLatitude;
+    private double currLongitude;
 }

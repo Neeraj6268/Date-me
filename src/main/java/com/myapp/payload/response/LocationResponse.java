@@ -11,8 +11,8 @@ public class LocationResponse {
     private String name;
     private String fbProfileUrl;
     private String instaProfileUrl;
-    private String currLatitude;
-    private String currLongitude;
+    private double currLatitude;
+    private double currLongitude;
     private String gender;
     private byte[] profilePhoto;
 }

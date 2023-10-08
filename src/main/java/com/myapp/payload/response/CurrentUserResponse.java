@@ -11,8 +11,8 @@ public class CurrentUserResponse {
     private String email;
     private byte[] profilePhoto;
     private String gender;
-    private String currLatitude;
-    private String currLongitude;
+    private double currLatitude;
+    private double currLongitude;
     private String fbProfileUrl;
     private String instaProfileUrl;
     private boolean isActiveUser;

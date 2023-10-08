@@ -8,6 +8,6 @@ import lombok.Setter;
 @Setter
 public class LocationDto {
   private String email;
-  private String currLatitude;
-  private String currLongitude;   
+  private double currLatitude;
+  private double currLongitude;
 }
